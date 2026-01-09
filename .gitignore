@@ -1,0 +1,11 @@
+# Secrets
+backend/src/config/*.json
+
+# Dependencies
+backend/node_modules/
+testing/frontend/node_modules/
+
+# Environment
+backend/.env
+backend/src/config/*.json   
+frontend/.env
