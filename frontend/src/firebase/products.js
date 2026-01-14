@@ -43,6 +43,8 @@ export const getAllProducts = async () => {
     // In a real app, you would fetch products with pagination
     // For now, we'll just return an empty array
     return [];
+    // const querySnapshot = await getDocs(collection(db, 'products'));
+    // return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
   } catch (error) {
     console.error('Error getting products:', error);
     throw error;

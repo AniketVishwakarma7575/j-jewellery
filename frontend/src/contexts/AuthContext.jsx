@@ -41,26 +41,31 @@ export function AuthProvider({ children }) {
     return updateProfile(user, profile);
   }
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        // Check if the user's email is the admin email
-        const adminEmail = ['kaifbscit101@gmail.com','panchirisonal@gmail.com','aniketv123456ishwakarma@gmail.com'];
-        const userIsAdmin = adminEmail.includes(user.email);
-        setCurrentUser({
-          ...user,
-          isAdmin: userIsAdmin
-        });
-        setIsAdmin(userIsAdmin);
-      } else {
-        setCurrentUser(null);
-        setIsAdmin(false);
-      }
-      setLoading(false);
-    });
+// src/contexts/AuthContext.jsx
+useEffect(() => {
+  const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      const adminEmails = ['kaifbscit101@gmail.com', 'panchirisonal@gmail.com', 'aniketv123456ishwakarma@gmail.com'];
+      const userIsAdmin = adminEmails.includes(user.email);
 
-    return unsubscribe;
-  }, []);
+      // ZAROORI: Login ke waqt database mein document update/create karein
+      const userRef = doc(db, 'users', user.uid);
+      await setDoc(userRef, {
+        email: user.email,
+        isAdmin: userIsAdmin,
+        lastLogin: new Date()
+      }, { merge: true });
+
+      setCurrentUser({ ...user, isAdmin: userIsAdmin });
+      setIsAdmin(userIsAdmin);
+    } else {
+      setCurrentUser(null);
+      setIsAdmin(false);
+    }
+    setLoading(false);
+  });
+  return unsubscribe;
+}, []);
 
   // Sign in with Google
   const signInWithGoogleAuth = async () => {
